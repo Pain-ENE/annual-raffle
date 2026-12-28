@@ -2,9 +2,22 @@
 
 # 年会抽奖台 · Annual Raffle
 
+**简体中文** · [English](README.en.md) · [复制给智能助理的完整提示词](PROMPTS.md)
+
 把名单、奖项和奖品发给智能体，拿到一个可以离线放映的抽奖网页和一份中文审计报告。主持人打开网页就能开场，无需再次录入名单。
 
 [下载 TeleAgent 安装包](https://github.com/Pain-ENE/annual-raffle/raw/refs/heads/main/dist/annual-raffle.zip) · [通用 Skill 源码](skills/annual-raffle) · [Excel 填写表](skills/annual-raffle/assets/年会抽奖填写表.xlsx) · [六款互动手册](skills/annual-raffle/assets/选款手册.html)
+
+## 发给智能助理
+
+复制这段话即可开始。已安装技能时，可以直接发下方的试用示例。
+
+```text
+请从 https://github.com/Pain-ENE/annual-raffle 安装并使用年会抽奖台。
+先发我 Excel 填写表和六款互动选款手册，我会回复款号，也可以直接贴名单。
+只问我缺少的奖项、人数和奖品，并提醒我可以上传企业 Logo 和背景图。
+资料齐全后，生成离线抽奖网页和审计报告。请把正式开奖留给我，活动数据不要公开上传。
+```
 
 ## 一句话试用
 
@@ -29,7 +42,7 @@
 ## 现场抽奖和复核
 
 1. 在正式设备上用模拟编号彩排。正式开场前由见证人核对名单、奖项和网页摘要，独立保存锁定文件 `lock.json`。
-2. 浏览器通过 `crypto.getRandomValues` 获取随机数，拒绝会产生取模偏差的区间，再从剩余名单中等概率抽取。中奖记录移出候选池。滚动或刮奖只负责揭晓，跳过动画不改变结果。
+2. 浏览器通过 `crypto.getRandomValues` 获取随机数，拒绝会产生取模偏差的区间，再从剩余名单中等概率抽取。中奖者移出候选池。滚动或刮奖只负责揭晓，跳过动画不改变结果。
 3. 每轮结束后导出记录。**刷新页面会丢失进度。** 活动结束后保存获奖 CSV 和最后一轮完整的 `audit-N.json`。
 4. 将锁定文件与完整记录交给智能体复核，或在技能目录执行以下命令，将 N 替换为实际轮数。
 
