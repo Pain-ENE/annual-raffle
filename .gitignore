@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+outputs/
+lock.json
+audit-*.json
+*.csv
+*.审计.md
