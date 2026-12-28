@@ -24,7 +24,7 @@
 
 - **TeleAgent** 在「技能·专家·连接器 → 我的技能 → 导入技能」选择上方下载的 `annual-raffle.zip`。不要选择 GitHub 整个仓库的压缩包。
 - **其他支持本地脚本的智能体** 将 [skills/annual-raffle](skills/annual-raffle) 整个目录安装到技能目录。通用版和 TA 版共用脚本和模板，技能头部元数据适配不同客户端。
-- 生成网页和复核记录需要 Python 3，额外的 JavaScript 自测使用 Node.js。Windows 可将下方命令的 `python3` 换成 `py -3`。现场播放只需现代浏览器。
+- 生成网页和复核记录需要 Python 3 标准库。生成阶段只做静态校验，不启动外部程序或执行网页脚本。Windows 可将下方命令的 `python3` 换成 `py -3`。现场播放只需现代浏览器。
 
 ## 现场抽奖和复核
 

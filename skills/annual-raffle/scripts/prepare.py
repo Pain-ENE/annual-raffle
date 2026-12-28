@@ -2,7 +2,7 @@
 import base64,json,sys,zipfile,re,posixpath,unicodedata,hashlib
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from raffle import require,root,read,test
+from raffle import require,root,read
 themes=['red','blue','paper','jade','noir','mist']
 names=['鎏金盛典','星轨之夜','幸运票根','青山明月','黑金颁奖礼','晨雾']
 def theme_key(value):
@@ -90,22 +90,28 @@ def normalize(data):
     return cfg
 def generate(data,out):
     c=normalize(data)
-    html=(root/'assets/stage.html').read_text(encoding='utf8').replace('LICENSE_HERE',(root/'LICENSE').read_text()).replace('CONFIG_HERE',json.dumps(c,ensure_ascii=False).replace('<',r'\u003c'))
+    stage=(root/'assets/stage.html').read_text(encoding='utf8')
+    require(hashlib.sha256(stage.encode('utf8')).hexdigest() ==
+            '1dbf29963f6c63f91ced90e442119331a1e1cd8e28da6e3b8091c91dca641f94',
+            '模板与已审计版本不一致，请核对来源和变更')
+    html=stage.replace('LICENSE_HERE',(root/'LICENSE').read_text()).replace('CONFIG_HERE',json.dumps(c,ensure_ascii=False).replace('<',r'\u003c'))
     dst=Path(out);report=dst.with_suffix('.审计.md')
     require(not dst.exists() and not report.exists() and dst.suffix=='.html','请指定新的 .html 文件名')
     with dst.open('x',encoding='utf8') as f:f.write(html)
-    checks='未运行 Node.js 测试，请人工复核'
-    try:
-        test(dst)
-        checks='已通过脚本语法、前导零、重复资格、重名展示、超额、拒绝边界与全员不重复测试。'
-    except FileNotFoundError:pass
+    content=dst.read_bytes()
+    saved=content.decode('utf8').replace('\r\n','\n')
+    require(saved==html,'网页写入不完整')
+    marker='<script id="config" type="application/json">'
+    payload=saved.partition(marker)[2].partition('</script>')[0]
+    require(json.loads(payload)==c,'输出与已核对的名单或奖项配置不一致')
+    checks='静态检查通过。已核对模板摘要、名单唯一性、展示冲突、名额及写入的活动配置。未执行网页脚本，未进行浏览器实测。'
     left=len(c['rows'])
     summary=['# 年会抽奖 · 开场前检查','模板 %02d %s，%d 人，%d 轮。'%(themes.index(c['theme'])+1,names[themes.index(c['theme'])],left,len(c['prizes']))]
     for i,(label,count,gift) in enumerate(c['prizes'],1):
         summary.append('    第%d轮  %s  %s 位  %s  轮前剩余者本轮入选概率 %s/%s'%(i,label,count,gift or '不展示奖品',count,left))
         left-=int(count)
     summary.append('默认揭晓方式为'+('滚动' if c['mode']=='roll' else '刮刮乐')+'，音效'+('开启' if c['sound'] else '关闭')+'。每轮先生成并记录获奖结果，再播放动效。刮除范围、音效与提前揭晓都不参与随机选取。')
-    summary.extend([checks,'网页 SHA-256  '+hashlib.sha256(dst.read_bytes()).hexdigest(),'每个唯一编号一个资格。每次使用浏览器安全随机源取 32 位无符号整数。在剩余 n 人时，仅接受小于 floor(2³²/n) × n 的数。每种余数出现次数相同，故随机源均匀独立时，下标等概率。用池末位补位后删除末位，跨轮不放回。动画在抽取后显示。','由见证人核对名单、保管首轮前的 lock.json。每轮导出记录，最后将完整 audit-N.json 和原锁定文件交给智能体回放。文件含个人信息，限制访问。刷新会清空进度。回放可检查一致性，无法证明名单真实、随机值未伪造或没有重开。'])
+    summary.extend([checks,'网页 SHA-256  '+hashlib.sha256(content).hexdigest(),'每个唯一编号一个资格。每次使用浏览器安全随机源取 32 位无符号整数。在剩余 n 人时，仅接受小于 floor(2³²/n) × n 的数。每种余数出现次数相同，故随机源均匀独立时，下标等概率。用池末位补位后删除末位，跨轮不放回。动画在抽取后显示。','由见证人核对名单、保管首轮前的 lock.json。每轮导出记录，最后将完整 audit-N.json 和原锁定文件交给智能体回放。文件含个人信息，限制访问。刷新会清空进度。回放可检查一致性，无法证明名单真实、随机值未伪造或没有重开。'])
     report.write_text('\n\n'.join(summary),encoding='utf8')
     print(summary[1],checks)
 if __name__=='__main__':

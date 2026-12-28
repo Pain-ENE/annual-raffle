@@ -1,4 +1,4 @@
-import sys,json,hashlib,subprocess
+import sys,json
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 def require(condition,msg):
@@ -32,19 +32,10 @@ def build(theme,out,title):
     cfg=dict(title=title,theme=theme,show='all',demo=True,rows=[['A%03d'%i] for i in range(1,101)],prizes=[['三等奖','3','随行杯'],['二等奖','2','无线耳机'],['一等奖','1','平板电脑']])
     src=(root/'assets/stage.html').read_text(encoding='utf8').replace('LICENSE_HERE',(root/'LICENSE').read_text()).replace('CONFIG_HERE',json.dumps(cfg,ensure_ascii=False).replace('<',r'\u003c'))
     with open(out,'x',encoding='utf8') as f:f.write(src)
-def test(path):
-    src=Path(path).read_text(encoding='utf8')
-    code=src.split('<script>')[1].split('</script>')[0]
-    subprocess.run(['node','--check'],input=code,text=True,check=True)
-    js=code[code.index('function check'):code.index('let mode=cfg')]+code[code.index('function pick'):code.index('function celebrate')]
-    conf=src.split('<script id="config" type="application/json">')[1].split('</script>')[0]
-    subprocess.run(['node'],input=js+'\nvalidate('+json.dumps(json.loads(conf))+');\n'+(root/'scripts/test.js').read_text(),text=True,check=True)
-    print('网页 SHA-256',hashlib.sha256(Path(path).read_bytes()).hexdigest())
 if __name__=='__main__':
     try:
         cmd,*args=sys.argv[1:]
         if cmd=='build': build(*args)
-        elif cmd=='test':test(*args)
         elif cmd=='verify':verify(*map(read,args))
-        else:raise ValueError('build / test / verify')
+        else:raise ValueError('build / verify')
     except Exception as e:sys.exit('未通过：'+str(e))
